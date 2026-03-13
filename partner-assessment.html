@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Skills Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c27;
+    --border: #2a2a3d; --accent: #7c6af7; --text: #e8e8f0;
+    --muted: #7070a0; --green: #4cdf8a; --yellow: #f7c56a; --red: #f76a6a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background: radial-gradient(ellipse 80% 50% at 20% 10%,rgba(124,106,247,.08) 0%,transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%,rgba(247,197,106,.05) 0%,transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+  .wrap { position:relative; z-index:1; max-width:780px; margin:0 auto; padding:48px 24px 80px; }
+  .view { display:none; }
+  .view.active { display:block; animation:fadeUp .5s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .tag { display:inline-block; background:rgba(124,106,247,.15); border:1px solid rgba(124,106,247,.3); color:var(--accent); font-family:'Syne',sans-serif; font-size:11px; letter-spacing:.15em; text-transform:uppercase; padding:5px 14px; border-radius:100px; margin-bottom:20px; }
+  h1 { font-family:'Syne',sans-serif; font-size:clamp(28px,5vw,42px); font-weight:800; line-height:1.1; color:#fff; margin-bottom:12px; }
+  h1 span { color:var(--accent); }
+  .subtitle { color:var(--muted); font-size:15px; line-height:1.6; font-weight:300; max-width:540px; margin-bottom:40px; }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px 28px; margin-bottom:20px; }
+  .card label { display:block; font-family:'Syne',sans-serif; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .card input[type=text],.card input[type=password] { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:13px 16px; font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text); outline:none; transition:border-color .2s; }
+  .card input:focus { border-color:var(--accent); }
+  .card input::placeholder { color:var(--muted); }
+
+  .section { margin-bottom:24px; }
+  .section-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .section-letter { width:34px; height:34px; border-radius:10px; background:rgba(124,106,247,.15); border:1px solid rgba(124,106,247,.25); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--accent); flex-shrink:0; }
+  .section-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#fff; }
+  .section-note { font-size:12px; color:var(--muted); margin-top:3px; }
+
+  .q-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 22px 18px; margin-bottom:10px; transition:border-color .2s; }
+  .q-card:hover { border-color:rgba(124,106,247,.3); }
+  .q-text { font-size:14px; color:var(--text); margin-bottom:16px; line-height:1.5; }
+  .q-number { color:var(--accent); font-family:'Syne',sans-serif; font-weight:700; margin-right:6px; }
+
+  .slider-wrap { display:flex; align-items:center; gap:14px; }
+  .slider-wrap input[type=range] { flex:1; -webkit-appearance:none; height:6px; border-radius:100px; outline:none; cursor:pointer; }
+  .slider-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid var(--bg); box-shadow:0 0 0 2px var(--accent); cursor:pointer; }
+  .slider-val { min-width:46px; text-align:center; font-family:'Syne',sans-serif; font-weight:700; font-size:16px; color:#fff; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:4px 6px; }
+  .slider-labels { display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted); }
+
+  .q-textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text); resize:vertical; min-height:80px; outline:none; line-height:1.5; transition:border-color .2s; }
+  .q-textarea:focus { border-color:var(--accent); }
+  .q-textarea::placeholder { color:var(--muted); }
+
+  .hours-options { display:flex; flex-wrap:wrap; gap:10px; }
+  .hours-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 18px; font-size:13px; color:var(--muted); cursor:pointer; transition:all .15s; }
+  .hours-btn:hover { border-color:var(--accent); color:var(--text); }
+  .hours-btn.selected { background:rgba(124,106,247,.15); border-color:var(--accent); color:var(--accent); font-weight:500; }
+
+  .btn-primary { background:var(--accent); color:#fff; border:none; border-radius:12px; padding:15px 40px; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; letter-spacing:.04em; cursor:pointer; transition:all .2s; box-shadow:0 8px 24px rgba(124,106,247,.3); width:100%; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(124,106,247,.45); }
+  .btn-primary:disabled { opacity:.6; transform:none; cursor:not-allowed; }
+  .btn-ghost { background:transparent; border:1px solid var(--border); border-radius:10px; padding:10px 20px; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; transition:all .2s; }
+  .btn-ghost:hover { color:var(--text); border-color:var(--accent); }
+  .btn-danger { background:rgba(247,106,106,.1); border:1px solid rgba(247,106,106,.3); border-radius:8px; padding:8px 16px; color:var(--red); font-size:13px; font-family:'Syne',sans-serif; font-weight:600; cursor:pointer; transition:all .15s; }
+  .btn-danger:hover { background:rgba(247,106,106,.2); }
+
+  .admin-link { text-align:center; margin-top:28px; }
+  .admin-link button { background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline; font-family:'DM Sans',sans-serif; }
+  .admin-link button:hover { color:var(--accent); }
+
+  .thankyou-box { text-align:center; padding:60px 20px; }
+  .thankyou-icon { width:72px; height:72px; border-radius:50%; background:rgba(76,223,138,.15); border:2px solid rgba(76,223,138,.4); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 24px; }
+  .thankyou-box h2 { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:#fff; margin-bottom:10px; }
+  .thankyou-box p { color:var(--muted); font-size:15px; line-height:1.6; }
+
+  .admin-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:12px; }
+  .admin-header h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:#fff; }
+
+  .review-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px 28px; margin-bottom:16px; }
+  .review-name { font-family:'Syne',sans-serif; font-size:19px; font-weight:800; color:#fff; margin-bottom:4px; }
+  .review-meta { font-size:12px; color:var(--muted); margin-bottom:20px; }
+  .review-section { margin-bottom:18px; }
+  .review-section-title { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+  .review-row { display:flex; align-items:center; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.04); gap:12px; }
+  .review-row:last-child { border-bottom:none; }
+  .review-q { font-size:13px; color:var(--muted); flex:1; line-height:1.4; }
+  .score-bar-wrap { width:70px; height:4px; background:var(--surface2); border-radius:100px; overflow:hidden; flex-shrink:0; }
+  .score-bar { height:100%; border-radius:100px; }
+  .review-score { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; min-width:40px; text-align:right; }
+  .review-text-answer { font-size:13px; color:var(--text); font-style:italic; text-align:right; flex:1; }
+
+  .mini-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:border-color .2s; }
+  .mini-card:hover { border-color:rgba(124,106,247,.4); }
+  .mini-name { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; flex:1; }
+  .mini-time { font-size:12px; color:var(--muted); }
+  .mini-tag { background:rgba(76,223,138,.12); border:1px solid rgba(76,223,138,.25); color:var(--green); font-size:11px; font-family:'Syne',sans-serif; font-weight:600; padding:3px 10px; border-radius:100px; white-space:nowrap; }
+  .empty-state { text-align:center; padding:40px; color:var(--muted); font-size:14px; line-height:1.6; }
+  .detail-nav { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+  .err { color:var(--red); font-size:13px; text-align:center; margin-top:12px; display:none; }
+
+  @media(max-width:500px) { .wrap{padding:28px 16px 60px;} .card,.review-card{padding:18px 16px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ FORM ══ -->
+  <div id="view-form" class="view active">
+    <div style="margin-bottom:40px">
+      <div class="tag">Partner Onboarding</div>
+      <h1>Skills <span>Assessment</span></h1>
+      <p class="subtitle">Rate your confidence honestly — this helps us assign the right work to the right person so the team runs smoothly.</p>
+    </div>
+
+    <div class="card">
+      <label>Your Name</label>
+      <input type="text" id="partner-name" placeholder="Enter your full name…" />
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">A</div>
+        <div>
+          <div class="section-title">Content & Creator Knowledge</div>
+          <div class="section-note">Outreach DM templates are provided — no need to write from scratch</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">A1</span>Can you find and analyze Instagram creators — follower count, engagement rate, niche fit?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="A1"><div class="slider-val" id="val-A1">50%</div></div>
+        <div class="slider-labels"><span>No experience</span><span>Fully confident</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">A2</span>How well do you understand the Finance or Psychology/Spirituality niche to spot quality creators?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="A2"><div class="slider-val" id="val-A2">50%</div></div>
+        <div class="slider-labels"><span>No knowledge</span><span>Deep knowledge</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">B</div>
+        <div><div class="section-title">Sales & Closing</div></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">B1</span>Are you comfortable getting on a call with a creator and explaining the revenue-share model?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="B1"><div class="slider-val" id="val-B1">50%</div></div>
+        <div class="slider-labels"><span>Not at all</span><span>Very comfortable</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">B2</span>How confident are you at handling objections or negotiating deal terms?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="B2"><div class="slider-val" id="val-B2">50%</div></div>
+        <div class="slider-labels"><span>Never done it</span><span>Done it many times</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">C</div>
+        <div><div class="section-title">Product Building</div></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">C1</span>Can you research and write a digital product — guide, workbook, or template — for a creator's audience?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="C1"><div class="slider-val" id="val-C1">50%</div></div>
+        <div class="slider-labels"><span>Not confident</span><span>Fully confident</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">C2</span>Can you write a sales page or copy that convinces someone to buy a product?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="C2"><div class="slider-val" id="val-C2">50%</div></div>
+        <div class="slider-labels"><span>Never tried</span><span>Done it well</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">C3</span>Can you set up a payment link — Gumroad, Instamojo, or similar?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="C3"><div class="slider-val" id="val-C3">50%</div></div>
+        <div class="slider-labels"><span>No idea how</span><span>Done it before</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">D</div>
+        <div><div class="section-title">Community & Tech Setup</div></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">D1</span>Can you set up and manage a Telegram group or Skool/Discord community?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="D1"><div class="slider-val" id="val-D1">50%</div></div>
+        <div class="slider-labels"><span>Not confident</span><span>Done this before</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">D2</span>Can you set up Calendly or a booking form for coaching appointments?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="D2"><div class="slider-val" id="val-D2">50%</div></div>
+        <div class="slider-labels"><span>Never done it</span><span>Easy for me</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">E</div>
+        <div><div class="section-title">Brand Deals & Outreach</div></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">E1</span>Can you research and contact brands in finance or wellness to pitch sponsorship deals?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="E1"><div class="slider-val" id="val-E1">50%</div></div>
+        <div class="slider-labels"><span>Not at all</span><span>Done this before</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">E2</span>Can you set up and manage affiliate links so a creator earns passively?</div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="50" oninput="updateSlider(this)" data-id="E2"><div class="slider-val" id="val-E2">50%</div></div>
+        <div class="slider-labels"><span>No experience</span><span>Easy for me</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-letter">F</div>
+        <div><div class="section-title">Commitment & Self-Awareness</div></div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">F1</span>How many hours per week can you commit to this business?</div>
+        <div class="hours-options">
+          <div class="hours-btn" onclick="selectHours(this,'1–5 hrs')">1–5 hrs</div>
+          <div class="hours-btn" onclick="selectHours(this,'5–10 hrs')">5–10 hrs</div>
+          <div class="hours-btn" onclick="selectHours(this,'10–15 hrs')">10–15 hrs</div>
+          <div class="hours-btn" onclick="selectHours(this,'15–20 hrs')">15–20 hrs</div>
+          <div class="hours-btn" onclick="selectHours(this,'20+ hrs')">20+ hrs</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">F2</span>What is the ONE thing you're best at in this whole business model?</div>
+        <textarea class="q-textarea" id="ans-F2" placeholder="e.g. 'Writing content and sales copy' or 'Finding and analyzing creators'…"></textarea>
+      </div>
+      <div class="q-card">
+        <div class="q-text"><span class="q-number">F3</span>What is ONE area you need help with or want to learn?</div>
+        <textarea class="q-textarea" id="ans-F3" placeholder="e.g. 'I've never done brand outreach' or 'Tech setup is not my strength'…"></textarea>
+      </div>
+    </div>
+
+    <div style="margin-top:32px">
+      <button class="btn-primary" id="submit-btn" onclick="submitForm()">Submit Assessment →</button>
+    </div>
+    <div class="admin-link"><button onclick="showView('view-admin-login')">Admin login</button></div>
+  </div>
+
+  <!-- ══ THANK YOU ══ -->
+  <div id="view-thankyou" class="view">
+    <div class="thankyou-box">
+      <div class="thankyou-icon">✓</div>
+      <h2>Assessment Submitted!</h2>
+      <p>Your responses have been recorded.<br>The team lead will review everything and be in touch.</p>
+    </div>
+    <div class="admin-link"><button onclick="showView('view-admin-login')">Admin login</button></div>
+  </div>
+
+  <!-- ══ ADMIN LOGIN ══ -->
+  <div id="view-admin-login" class="view">
+    <div style="margin-bottom:32px">
+      <div class="tag">Admin Only</div>
+      <h1>Admin <span>Access</span></h1>
+      <p class="subtitle">Enter your password to view all partner submissions.</p>
+    </div>
+    <div class="card">
+      <label>Password</label>
+      <input type="password" id="admin-pass" placeholder="Enter password…" onkeydown="if(event.key==='Enter')checkAdmin()" />
+    </div>
+    <div style="margin-top:16px;display:flex;gap:12px;">
+      <button class="btn-ghost" onclick="showView('view-form')">← Back</button>
+      <button class="btn-primary" style="flex:1" onclick="checkAdmin()">Login →</button>
+    </div>
+    <div id="admin-err" class="err">Wrong password. Try again.</div>
+  </div>
+
+  <!-- ══ ADMIN LIST ══ -->
+  <div id="view-admin-list" class="view">
+    <div class="admin-header">
+      <div><div class="tag">Admin Panel</div><h2>All Submissions</h2></div>
+      <button class="btn-ghost" onclick="showView('view-form')">← Exit Admin</button>
+    </div>
+    <div id="admin-list-body"></div>
+  </div>
+
+  <!-- ══ ADMIN DETAIL ══ -->
+  <div id="view-admin-detail" class="view">
+    <div class="detail-nav">
+      <button class="btn-ghost" onclick="showView('view-admin-list')">← All Submissions</button>
+      <button class="btn-danger" onclick="deleteEntry()">🗑 Delete This Entry</button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+
+</div>
+<script>
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwWwZSVr28DJD8oESWUR1mosSJ7CZdP-c5d-MYs1t9QzT7ifC3PXykDd-2QM0T9b7Rchg/exec';
+  const ADMIN_PASS = 'ansh2024';
+  let selectedHours = '';
+  let currentId = null;
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function updateSlider(input) {
+    const val = input.value, id = input.dataset.id;
+    const el = document.getElementById('val-'+id);
+    el.textContent = val+'%';
+    el.style.color = val>=70?'#4cdf8a':val>=40?'#f7c56a':'#f76a6a';
+    input.style.background = `linear-gradient(to right,#7c6af7 0%,#7c6af7 ${val}%,#1c1c27 ${val}%,#1c1c27 100%)`;
+  }
+  document.querySelectorAll('input[type=range]').forEach(s=>{
+    s.style.background='linear-gradient(to right,#7c6af7 0%,#7c6af7 50%,#1c1c27 50%,#1c1c27 100%)';
+  });
+
+  function selectHours(el,val){
+    document.querySelectorAll('.hours-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected'); selectedHours=val;
+  }
+  function sv(id){return parseInt(document.querySelector(`input[data-id="${id}"]`).value);}
+
+  // LOCAL STORAGE
+  function getLocal(){try{return JSON.parse(localStorage.getItem('pa_v2')||'[]');}catch(e){return[];}}
+  function saveLocal(arr){localStorage.setItem('pa_v2',JSON.stringify(arr));}
+
+  async function submitForm(){
+    const name = document.getElementById('partner-name').value.trim();
+    if(!name){alert('Please enter your name first.');return;}
+    if(!selectedHours){alert('Please select your weekly hours commitment.');return;}
+
+    const data = {
+      id: Date.now(), name,
+      submittedAt: new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}),
+      scores:{A1:sv('A1'),A2:sv('A2'),B1:sv('B1'),B2:sv('B2'),C1:sv('C1'),C2:sv('C2'),C3:sv('C3'),D1:sv('D1'),D2:sv('D2'),E1:sv('E1'),E2:sv('E2')},
+      hours:selectedHours,
+      bestAt:document.getElementById('ans-F2').value.trim()||'—',
+      needsHelp:document.getElementById('ans-F3').value.trim()||'—'
+    };
+
+    const btn=document.getElementById('submit-btn');
+    btn.textContent='Submitting…'; btn.disabled=true;
+
+    // Save locally
+    const local=getLocal(); local.push(data); saveLocal(local);
+
+    // Send to Google Sheet via GET params (works on iOS Safari)
+    try{
+      const s=data.scores;
+      const url=`${SHEET_URL}?name=${encodeURIComponent(data.name)}&submittedAt=${encodeURIComponent(data.submittedAt)}&A1=${s.A1}&A2=${s.A2}&B1=${s.B1}&B2=${s.B2}&C1=${s.C1}&C2=${s.C2}&C3=${s.C3}&D1=${s.D1}&D2=${s.D2}&E1=${s.E1}&E2=${s.E2}&hours=${encodeURIComponent(data.hours)}&bestAt=${encodeURIComponent(data.bestAt)}&needsHelp=${encodeURIComponent(data.needsHelp)}`;
+      await fetch(url,{method:'GET',mode:'no-cors'});
+    }catch(e){console.warn('Sheet error',e);}
+
+    btn.textContent='Submit Assessment →'; btn.disabled=false;
+    showView('view-thankyou');
+  }
+
+  function checkAdmin(){
+    const pw=document.getElementById('admin-pass').value;
+    const err=document.getElementById('admin-err');
+    if(pw===ADMIN_PASS){err.style.display='none';renderAdminList();showView('view-admin-list');}
+    else{err.style.display='block';}
+  }
+
+  function sc(v){return v>=70?'#4cdf8a':v>=40?'#f7c56a':'#f76a6a';}
+
+  function renderAdminList(){
+    const list=document.getElementById('admin-list-body');
+    const local=getLocal();
+    if(local.length===0){
+      list.innerHTML='<div class="empty-state">No submissions yet.<br>Once partners submit on the hosted link, their data will appear in your Google Sheet.<br><br>Submissions made on this device also show here.</div>';
+      return;
+    }
+    list.innerHTML=local.map(s=>`
+      <div class="mini-card" onclick="showDetail(${s.id})">
+        <div class="mini-name">${s.name}</div>
+        <div class="mini-time">${s.submittedAt}</div>
+        <div class="mini-tag">✓ Done</div>
+      </div>`).join('');
+  }
+
+  function showDetail(id){
+    const d=getLocal().find(s=>s.id===id);
+    if(!d)return;
+    currentId=id;
+    const secs=[
+      {t:'A — Content & Creator Knowledge',qs:[['A1','Finding & analyzing creators'],['A2','Finance / Psychology niche knowledge']]},
+      {t:'B — Sales & Closing',qs:[['B1','Explaining model on a call'],['B2','Objections & negotiations']]},
+      {t:'C — Product Building',qs:[['C1','Writing digital products'],['C2','Sales copy / landing pages'],['C3','Payment link setup']]},
+      {t:'D — Community & Tech Setup',qs:[['D1','Telegram / Skool / Discord'],['D2','Calendly / booking form']]},
+      {t:'E — Brand Deals & Outreach',qs:[['E1','Brand research & outreach'],['E2','Affiliate link setup']]},
+    ];
+    let html=`<div class="review-card"><div class="review-name">${d.name}</div><div class="review-meta">Submitted ${d.submittedAt}</div>`;
+    secs.forEach(sec=>{
+      html+=`<div class="review-section"><div class="review-section-title">${sec.t}</div>`;
+      sec.qs.forEach(([k,label])=>{
+        const v=d.scores[k];
+        html+=`<div class="review-row"><div class="review-q">${label}</div><div class="score-bar-wrap"><div class="score-bar" style="width:${v}%;background:${sc(v)}"></div></div><div class="review-score" style="color:${sc(v)}">${v}%</div></div>`;
+      });
+      html+=`</div>`;
+    });
+    html+=`<div class="review-section"><div class="review-section-title">F — Commitment & Self-Awareness</div>
+      <div class="review-row"><div class="review-q">Weekly hours</div><div class="review-text-answer">${d.hours}</div></div>
+      <div class="review-row"><div class="review-q">Best at</div><div class="review-text-answer">"${d.bestAt}"</div></div>
+      <div class="review-row"><div class="review-q">Needs help with</div><div class="review-text-answer">"${d.needsHelp}"</div></div>
+    </div></div>`;
+    document.getElementById('detail-body').innerHTML=html;
+    showView('view-admin-detail');
+  }
+
+  function deleteEntry(){
+    if(!currentId)return;
+    if(!confirm('Delete this submission? Cannot be undone.'))return;
+    saveLocal(getLocal().filter(s=>s.id!==currentId));
+    currentId=null;
+    renderAdminList();
+    showView('view-admin-list');
+  }
+</script>
+</body>
+</html>
